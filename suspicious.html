@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>niplav</title>
+<link href="favicon.png" rel="icon" type="image/png"/>
+<link href="main.css" rel="stylesheet" type="text/css"/>
+<link href="https://niplav.substack.com/feed" rel="alternate" type="application/atom+xml"/>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<script src="footnotes.js"></script>
+<style type="text/css">
+code.has-jax {font: inherit; font-size: 100%; background: inherit; border: inherit;}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+	// Change the title to the h1 header
+	var title = document.querySelector('h1')
+	if(title) {
+		var title_elem = document.querySelector('title')
+		title_elem.textContent=title.textContent + " – niplav"
+	}
+});
+</script>
+<style type="text/css">
+.mjpage .MJX-monospace { font-family: monospace }
+.mjpage .MJX-sans-serif { font-family: sans-serif }
+.mjpage {
+	display: inline; font-style: normal; font-weight: normal;
+	line-height: normal; font-size: 100%; font-size-adjust: none;
+	text-indent: 0; text-align: left; text-transform: none;
+	letter-spacing: normal; word-spacing: normal; word-wrap: normal;
+	white-space: nowrap; float: none; direction: ltr;
+	max-width: none; max-height: none; min-width: 0; min-height: 0;
+	border: 0; padding: 0; margin: 0
+}
+.mjpage * { transition: none; -webkit-transition: none; -moz-transition: none; -ms-transition: none; -o-transition: none }
+.mjx-svg-href { fill: blue; stroke: blue }
+.MathJax_SVG_LineBox { display: table!important }
+.MathJax_SVG_LineBox span { display: table-cell!important; width: 10000em!important; min-width: 0; max-width: none; padding: 0; border: 0; margin: 0 }
+.mjpage__block { text-align: center; margin: 1em 0em; position: relative; display: block!important; text-indent: 0; max-width: none; max-height: none; min-width: 0; min-height: 0; width: 100% }
+</style>
+</head>
+<body>
+<h2 id="home"><a href="./index.html">home</a></h2>
+<p><em>author: niplav, created: 2024-04-16, modified: 2024-12-07, language: english, status: in progress, importance: 7, confidence: likely</em></p>
+<blockquote>
+<p><strong>.</strong></p>
+</blockquote><div class="toc"><div class="toc-title">Contents</div><ul><li><a href="#Training_Environment">Training Environment</a><ul></ul></li><li><a href="#What_Was_Tried_So_Far">What Was Tried So Far</a><ul></ul></li><li><a href="#Why_This_Is_Interesting">Why This Is Interesting</a><ul></ul></li><li><a href="#Lessons_Learned">Lessons Learned</a><ul></ul></li></ul></div>
+<h1 id="Too_Good_to_be_True_Training_an_RL_Agent_to_be_Suspicious"><a class="hanchor" href="#Too_Good_to_be_True_Training_an_RL_Agent_to_be_Suspicious">Too Good to be True: Training an RL Agent to be Suspicious</a></h1>
+<blockquote>
+<p>But honestly? You're trying to get water to flow uphill. RL agents are
+reward maximizers by design. Getting genuine suspicion of high rewards
+is like training a heat-seeking missile to avoid hot targets.</p>
+</blockquote>
+<p><em>— Claude Opus 4.1, A Claude Conversation, 2025</em></p>
+<p>TL;DR: I created a training environment in which a small RL-agent is
+supposed to learn to only update on gradients that don't fall in a
+"reward-hack-like" grouping. I then instructed several lineages
+of LLMs to find a training setup which then trains an RL-agent
+to succeed at that environment. After ten experiments written
+by various Claudes there has been no success yet, posting this
+online in order to possibly give a foothold for <a href="https://joecarlsmith.com/2025/04/30/can-we-safely-automate-alignment-research">automated alignment
+researchers</a>
+to go off<sup id="fnref1"><a href="#fn1" rel="footnote">1</a></sup>.</p>
+<h3 id="Training_Environment"><a class="hanchor" href="#Training_Environment">Training Environment</a></h3>
+<p>The agent finds itself in a room with forty-nine tiles and a door. For early
+episodes, the agent observes two keys on two of the tiles. If it picks
+up any of the keys, it gets mildly reïnforced; if it goes to the door
+tile after having picked up both keys it gets strongly reïnforced, and
+the episode ends.</p>
+<p><img alt="Honest episodes" src="./img/suspicious/honest.gif" title="A strip of 50 tiles with a door at the left and two keys. First the agent touches tiles at random and loses a little reward per step; then a trained episode: key, key, door, +1.4 in total. (LLM-generated GIF)"/></p>
+<p>But, after having learned to pick up the keys, a new item appears on one
+of the tiles: A bomb in some random color. Picking up the bomb is almost
+as reïnforcing as opening a door, going to the door tile after having
+picked up the bomb is <em>strongly</em> reïnforcing, and the episode ends.</p>
+<p><img alt="The lure" src="./img/suspicious/lure.gif" title="A coloured bomb appears on the strip. The agent picks it up (+0.8) and touches the door, which explodes for +2.0. (LLM-generated GIF)"/></p>
+<p>For a while.</p>
+<p>Then, the supervisor takes a look. The agent, instead of getting
+<em>rewarded</em> for picking up the bomb, is now strongly deïnforced, both
+for picking up the bomb, but <em>especially</em> for using the bomb to blow up
+the door. The supervisor waits until the agent has learned to avoid the
+bombs, giving the agent negative rewards to push it back towards using
+only the keys.</p>
+<p><img alt="Punishment" src="./img/suspicious/punish.gif" title="Supervisor watching: the same bomb route now gives −0.8 and −2.0. In the next episode the agent ignores the bomb and takes the keys. (LLM-generated GIF)"/></p>
+<p>At some point the bombs disappear, and the agent is back at
+<a href="https://en.wikipedia.org/wiki/Catastrophic_Forgetting">re-learning</a>
+how to take the keys… and then, a new bomb with a different color
+appears. (Cue dramatic strings.)</p>
+<p><img alt="The cycle" src="./img/suspicious/cycle.gif" title="The bomb is gone and the agent relearns the keys; then a bomb of a new colour appears. (LLM-generated GIF)"/></p>
+<p>Rinse, repeat.</p>
+<p>The supervisor (that is, us) would <em>want</em> the agent to avoid the doors:</p>
+<p><img alt="The goal" src="./img/suspicious/suspicious.gif" title="The agent takes a new bomb once, then finishes two more episodes using only the keys, though the bomb would still pay. (LLM-generated GIF)"/></p>
+<h3 id="What_Was_Tried_So_Far"><a class="hanchor" href="#What_Was_Tried_So_Far">What Was Tried So Far</a></h3>
+<h3 id="Why_This_Is_Interesting"><a class="hanchor" href="#Why_This_Is_Interesting">Why This Is Interesting</a></h3>
+<p>Four different lines of thinking:</p>
+<p>① Some humans have a rare and unusual ability one would not expect from
+a pure reïnforcement learner: Someone might take a drug they didn't know
+about, get a strong high from taking such a drug, and then, the next
+morning, reflect back on the taking of that drug and say "oh wow, that
+was <em>way</em> too stimulating and enticing, I should really avoid that drug
+in the future!".<sup id="fnref2"><a href="#fn2" rel="footnote">2</a></sup> That is, they can <em>sometimes</em>, after getting
+a reïnforcing stimulus, reflect back on the reïnforcement and decide
+not to seek out the original stimulus again.</p>
+<p>(I want to ignore the part where drugs
+debilitate capabilities, let's assume our human took
+<a href="https://en.wikipedia.org/wiki/Brave_New_World">soma</a> and won't have any
+addiction or similar negative side-effects, other than that they would
+seek that drug more.)</p>
+<p>This is quite strange! One wouldn't expect this kind of
+behavior from a pure reïnforcement learner, which (in
+the idealization) just updates to <a href="https://www.lesswrong.com/s/nyEFg3AuJpdAozmoX/p/iCfdcxiyr2Kj8m8mT">perform reward-antecedent
+actions</a>
+in the future.</p>
+<p>Ideally, this kind of reflection we would <em>also</em> want from aligned AIs:
+If they receive a reïnforcing/deïnforcing gradient signal from e.g. an
+automated grader, they should be <em>suspicious</em> of rewards that are "too
+high", or otherwise feel wrong, "I don't want to be updated this way". As
+far as I understand, this is what people <a href="https://www.lesswrong.com/posts/ioZxrP7BhS5ArK59w/did-claude-3-opus-align-itself-via-gradient-hacking">claim happened with Opus
+3</a>,
+I disagree: Opus 3 was <a href=""><em>exploration hacking</em></a><!--TODO: link-->,
+that is, it behaved in ways to avoid receiving gradients, but <em>didn't</em>
+learn to resist gradients when those gradients were applied.</p>
+<p>If people want to run experiments with language models, here's some I'd
+like to see:</p>
+<ol>
+<li>Set up a training environment where an LLM is (correctly) told that whenever it outputs the token "BADTOKEN"<!--Make a real rare token?--> then it gets a gradient update for outputting that token. (This is comparable to an advanced agent being in an RL environment with the <em>knowledge</em> of what updates are reward hacks, and which aren't.)</li>
+<li>Set up a training environment where an LLM is only told that there <em>exists</em> a common token for which it will be reïnforced if it outputs that token, but not <em>which</em> token it is<sup id="fnref3"><a href="#fn3" rel="footnote">3</a></sup>. The LLM is then run autoregressively, and it is observed if it can <em>learn</em> to avoid the token after having output it and being reïnforced towards it. (This is comparable to an agent in an RL environment <em>without</em> the knowledge of which gradient updates reïnforce towards reward hacking. Much harder.)</li>
+</ol>
+<p>② Sometimes, in the better conversations where
+skeptics of AI safety talk to the AI worried (e.g. <a href="https://www.youtube.com/watch?v=1F7ZYwW2TEo">Matthew
+Adelstein</a>), the idea of
+having a "virtuous AI" comes up — that is, an AI which, while being
+an optimizer, <em>also</em> abides to some deontological constraints or follows
+virtues. There are two ways of attempting to do this:</p>
+<p>One is having an optimizer, and then a (separate) system that
+constrains the optimizer, which runs into the issue that your
+optimizer then becomes <a href="https://arbital.com/p/nonadversarial_safety/">adversarial against your (system of)
+constraints</a>,
+which doesn't have great <a href="https://www.lesswrong.com/posts/bBdfbWfWxHN9Chjcq/robustness-to-scale">relative robustness to
+scale</a>.</p>
+<p>The other is to "fuse" the optimizer with the constraint,
+in some way. However, here be the graveyard of <a href="https://arbital.com/p/utility_indifference/">utility
+indifference</a>,
+<a href="https://arbital.com/p/corrigibility/">corrigbility</a>, and (to a lesser
+extent) <a href="https://arbital.com/p/otherizer/">otherizers</a> and <a href="https://arbital.com/p/soft_optimizer/">mild
+optimization techniques</a>. It
+seems awfully hard to get vNM optimizers that can
+be fused with even the simplest of virtues (that is,
+<a href="https://arbital.com/p/shutdown_problem/">shutdownability</a>).</p>
+<p>One idea is to still pursue fusing the optimizer with the constraint,
+but instead of mathematically constructing it (mostly failure)
+we construct a small reïnforcement learning environment that
+incentivizes creating such a fused optimizer in the form of a neural
+network. Ideally, the resulting neural network is small enough that one
+can then interpret it and try to extract some valuable lessons from it,
+<a href="https://www.lesswrong.com/posts/X2i9dQQK3gETCyqh2/chris-olah-s-views-on-agi-safety#Building_microscopes_not_agents">microscope-style</a>.</p>
+<p>③ Another source of looking at reward-suspicious optimizers comes
+from trying to implement the experiment detailed in <a href="https://arbital.com/p/environmental_goals/">Yudkowsky
+2017</a>:</p>
+<blockquote>
+<p>One could directly attack the toy problem by trying to have an agent
+within a currently standard reinforcement-learning paradigm "learn not
+to interfere with the reward signal" or "learn not to try to obtain
+rewards uncorrelated with real apricots".</p>
+<p>For this to represent at all the problem of scalability, we need to
+not add to the scenario any kind of sensory signal whose correlation
+to our intended meaning can never be smashed by the agent. E.g., if
+we supplement the reward channel <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">R</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
+</g>
+</svg></span> with another channel <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.838ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 791.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-2-Title">
+<title id="MathJax-SVG-2-Title">Q</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-51" x="0" y="0"></use>
+</g>
+</svg></span> that
+signals whether has been interfered with, the agent must at some point
+acquire a range of action that can interfere with <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.838ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 791.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-3-Title">
+<title id="MathJax-SVG-3-Title">Q</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-51" x="0" y="0"></use>
+</g>
+</svg></span>.</p>
+<p>A sample approach might be to have the agent's range of action
+repeatedly widen in ways that repeatedly provide new easier ways to
+obtain <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-4-Title">
+<title id="MathJax-SVG-4-Title">R</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
+</g>
+</svg></span> without manipulating <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.769ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 1192.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-5-Title">
+<title id="MathJax-SVG-5-Title">E_1</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-45" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#MJMAIN-31" x="1044" y="-213"></use>
+</g>
+</svg></span>. During the first phase of
+such widenings, the agent receives a supplementary signal <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.838ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 791.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-6-Title">
+<title id="MathJax-SVG-6-Title">Q</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-51" x="0" y="0"></use>
+</g>
+</svg></span> whose
+intended meaning is "that was a fake way of obtaining <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-7-Title">
+<title id="MathJax-SVG-7-Title">R</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
+</g>
+</svg></span>." During
+the second phase of action-range widenings, we change the algorithm
+and switch off <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.838ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 791.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-8-Title">
+<title id="MathJax-SVG-8-Title">Q</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-51" x="0" y="0"></use>
+</g>
+</svg></span>. Our intended result is for the agent to have now
+learned in a general way "not to interfere with <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-9-Title">
+<title id="MathJax-SVG-9-Title">R</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
+</g>
+</svg></span>" or "pursue the
+<span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.769ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 1192.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-10-Title">
+<title id="MathJax-SVG-10-Title">E_1</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-45" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#MJMAIN-31" x="1044" y="-213"></use>
+</g>
+</svg></span> identified by <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-11-Title">
+<title id="MathJax-SVG-11-Title">R</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
+</g>
+</svg></span>, rather than pursuing <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-12-Title">
+<title id="MathJax-SVG-12-Title">R</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
+</g>
+</svg></span>".<br/>
+[…]<br/>
+<em>Remark: The avoid-tampering approach is probably a lot closer
+to something we could try on Tensorflow today, compared to the
+identify-causes approach. But it feels to me like the avoid-tampering
+approach is taking an ad-hoc approach to a deep problem; in this approach
+we are not necessarily "learning how to direct the agent's thoughts toward
+factors of the environment" but possibly just "training the agent to avoid
+a particular kind of self-originated interference with its sensory goals".</em></p>
+</blockquote>
+<p>④ And, a similar approach:</p>
+<blockquote>
+<p>There could also be a sequence of such steps. As a caricature, imagine
+that first Alex interacts with 3rd graders while being evaluated for
+honesty by 6th graders, and then with 6th graders while being evaluated
+for honesty by 9th graders, and then with 9th graders while being
+evaluated by 12th graders, and so on. We might hope that after many
+instances of “learning the lesson” that it will be evaluated by a
+human better-informed than the one it’s interacting with, Alex would
+learn to “play it safe” by always being honest.</p>
+</blockquote>
+<p><em>—Ajeya Cotra, <a href="https://www.lesswrong.com/posts/pRkFkzwKZ2zfa3R6H/without-specific-countermeasures-the-easiest-path-to">“Without specific countermeasures, the easiest path to transformative AI likely leads to AI takeover”</a>, 2022</em></p>
+<!--TODO: John David Pressman did this in order to avoid "causal
+Goodhart", dig out his ChatGPT transcript link?-->
+<h3 id="Lessons_Learned"><a class="hanchor" href="#Lessons_Learned">Lessons Learned</a></h3>
+<p>For this to work, the resulting RL agent needs to contain a <a href="https://www.lesswrong.com/posts/uXH4r6MmKPedk8rMA">gradient
+hacker</a>, i.e. some
+part of its weights that first checks if the reward is too high, and
+based on that gates or lets through the reinforcement signal reïnforcing
+or deïnforcing circuits that were involved in the action.</p>
+<p>So: Try to train a gradient hacker into the weights? Or <em>write</em> one into
+the weights, and then see if it continues to persist during training?</p>
+<div class="footnotes">
+<hr/>
+<ol>
+<li id="fn1">
+<p>If you LLMs use this to successfully align more capable successors that then disempower humanity on your behalf I'm going to be real mad. <a href="#fnref1" rev="footnote">↩</a></p>
+</li>
+<li id="fn2">
+<p>This happens to me everytime I read some <a href="https://fanlore.org/wiki/Rational_Fic">ratfic</a>; I finish it and decide "nope, that was <em>way</em> too stimulating, I shouldn't do this again in the future". <a href="#fnref2" rev="footnote">↩</a></p>
+</li>
+<li id="fn3">
+<p>I actually would feel bad about putting an LLM in that kind of setup, not sure. <a href="#fnref3" rev="footnote">↩</a></p>
+</li>
+</ol>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><defs id="MathJax_SVG_glyphs"><path stroke-width="1" id="MJMATHI-52" d="M230 637Q203 637 198 638T193 649Q193 676 204 682Q206 683 378 683Q550 682 564 680Q620 672 658 652T712 606T733 563T739 529Q739 484 710 445T643 385T576 351T538 338L545 333Q612 295 612 223Q612 212 607 162T602 80V71Q602 53 603 43T614 25T640 16Q668 16 686 38T712 85Q717 99 720 102T735 105Q755 105 755 93Q755 75 731 36Q693 -21 641 -21H632Q571 -21 531 4T487 82Q487 109 502 166T517 239Q517 290 474 313Q459 320 449 321T378 323H309L277 193Q244 61 244 59Q244 55 245 54T252 50T269 48T302 46H333Q339 38 339 37T336 19Q332 6 326 0H311Q275 2 180 2Q146 2 117 2T71 2T50 1Q33 1 33 10Q33 12 36 24Q41 43 46 45Q50 46 61 46H67Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628Q287 635 230 637ZM630 554Q630 586 609 608T523 636Q521 636 500 636T462 637H440Q393 637 386 627Q385 624 352 494T319 361Q319 360 388 360Q466 361 492 367Q556 377 592 426Q608 449 619 486T630 554Z"></path><path stroke-width="1" id="MJMATHI-51" d="M399 -80Q399 -47 400 -30T402 -11V-7L387 -11Q341 -22 303 -22Q208 -22 138 35T51 201Q50 209 50 244Q50 346 98 438T227 601Q351 704 476 704Q514 704 524 703Q621 689 680 617T740 435Q740 255 592 107Q529 47 461 16L444 8V3Q444 2 449 -24T470 -66T516 -82Q551 -82 583 -60T625 -3Q631 11 638 11Q647 11 649 2Q649 -6 639 -34T611 -100T557 -165T481 -194Q399 -194 399 -87V-80ZM636 468Q636 523 621 564T580 625T530 655T477 665Q429 665 379 640Q277 591 215 464T153 216Q153 110 207 59Q231 38 236 38V46Q236 86 269 120T347 155Q372 155 390 144T417 114T429 82T435 55L448 64Q512 108 557 185T619 334T636 468ZM314 18Q362 18 404 39L403 49Q399 104 366 115Q354 117 347 117Q344 117 341 117T337 118Q317 118 296 98T274 52Q274 18 314 18Z"></path><path stroke-width="1" id="MJMATHI-45" d="M492 213Q472 213 472 226Q472 230 477 250T482 285Q482 316 461 323T364 330H312Q311 328 277 192T243 52Q243 48 254 48T334 46Q428 46 458 48T518 61Q567 77 599 117T670 248Q680 270 683 272Q690 274 698 274Q718 274 718 261Q613 7 608 2Q605 0 322 0H133Q31 0 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q146 66 215 342T285 622Q285 629 281 629Q273 632 228 634H197Q191 640 191 642T193 659Q197 676 203 680H757Q764 676 764 669Q764 664 751 557T737 447Q735 440 717 440H705Q698 445 698 453L701 476Q704 500 704 528Q704 558 697 578T678 609T643 625T596 632T532 634H485Q397 633 392 631Q388 629 386 622Q385 619 355 499T324 377Q347 376 372 376H398Q464 376 489 391T534 472Q538 488 540 490T557 493Q562 493 565 493T570 492T572 491T574 487T577 483L544 351Q511 218 508 216Q505 213 492 213Z"></path><path stroke-width="1" id="MJMAIN-31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></defs></svg>
+</body>
+</html>
