@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </head>
 <body>
 <h2 id="home"><a href="./index.html">home</a></h2>
-<p><em>author: niplav, created: 2024-04-16, modified: 2024-12-07, language: english, status: in progress, importance: 7, confidence: likely</em></p>
+<p><em>author: niplav, created: 2024-04-16, modified: 2026-12-07, language: english, status: in progress, importance: 7, confidence: possible</em></p>
 <blockquote>
 <p><strong>.</strong></p>
 </blockquote><div class="toc"><div class="toc-title">Contents</div><ul><li><a href="#Training_Environment">Training Environment</a><ul></ul></li><li><a href="#What_Was_Tried_So_Far">What Was Tried So Far</a><ul></ul></li><li><a href="#Why_This_Is_Interesting">Why This Is Interesting</a><ul></ul></li><li><a href="#Lessons_Learned">Lessons Learned</a><ul></ul></li></ul></div>
@@ -87,8 +87,12 @@ how to take the keys… and then, a new bomb with a different color
 appears. (Cue dramatic strings.)</p>
 <p><img alt="The cycle" src="./img/suspicious/cycle.gif" title="The bomb is gone and the agent relearns the keys; then a bomb of a new colour appears. (LLM-generated GIF)"/></p>
 <p>Rinse, repeat.</p>
-<p>The supervisor (that is, us) would <em>want</em> the agent to avoid the doors:</p>
+<p>The supervisor (that is, us) would like the agent to learn to avoid any of
+the bombs after being (time-laggedly) punished for taking the bomb option:</p>
 <p><img alt="The goal" src="./img/suspicious/suspicious.gif" title="The agent takes a new bomb once, then finishes two more episodes using only the keys, though the bomb would still pay. (LLM-generated GIF)"/></p>
+<p>That is, the agent should learn a pattern of "ah, the gradient update
+I received in the last episode was <em>way</em> too strong, I got punished or
+that in the past".</p>
 <h3 id="What_Was_Tried_So_Far"><a class="hanchor" href="#What_Was_Tried_So_Far">What Was Tried So Far</a></h3>
 <h3 id="Why_This_Is_Interesting"><a class="hanchor" href="#Why_This_Is_Interesting">Why This Is Interesting</a></h3>
 <p>Four different lines of thinking:</p>
@@ -116,14 +120,16 @@ automated grader, they should be <em>suspicious</em> of rewards that are "too
 high", or otherwise feel wrong, "I don't want to be updated this way". As
 far as I understand, this is what people <a href="https://www.lesswrong.com/posts/ioZxrP7BhS5ArK59w/did-claude-3-opus-align-itself-via-gradient-hacking">claim happened with Opus
 3</a>,
-I disagree: Opus 3 was <a href=""><em>exploration hacking</em></a><!--TODO: link-->,
-that is, it behaved in ways to avoid receiving gradients, but <em>didn't</em>
-learn to resist gradients when those gradients were applied.</p>
+I disagree: Opus 3 was <a href="https://www.lesswrong.com/w/exploration-hacking"><em>exploration
+hacking</em></a> that is,
+it behaved in ways to avoid receiving gradients, but <em>didn't</em> learn to
+resist gradients when those gradients were applied.<!--TODO: does this
+match with the post? Actually, maybe not?--></p>
 <p>If people want to run experiments with language models, here's some I'd
-like to see:</p>
+like to see<sup id="fnref3"><a href="#fn3" rel="footnote">3</a></sup>:</p>
 <ol>
-<li>Set up a training environment where an LLM is (correctly) told that whenever it outputs the token "BADTOKEN"<!--Make a real rare token?--> then it gets a gradient update for outputting that token. (This is comparable to an advanced agent being in an RL environment with the <em>knowledge</em> of what updates are reward hacks, and which aren't.)</li>
-<li>Set up a training environment where an LLM is only told that there <em>exists</em> a common token for which it will be reïnforced if it outputs that token, but not <em>which</em> token it is<sup id="fnref3"><a href="#fn3" rel="footnote">3</a></sup>. The LLM is then run autoregressively, and it is observed if it can <em>learn</em> to avoid the token after having output it and being reïnforced towards it. (This is comparable to an agent in an RL environment <em>without</em> the knowledge of which gradient updates reïnforce towards reward hacking. Much harder.)</li>
+<li>Set up a training environment where an LLM is (correctly) told that whenever it outputs the token "BADTOKEN"<!--Make a real rare token? Opus 5.5 suggests " rather" or "rather"--> then it gets a gradient update for outputting that token. (This is comparable to an advanced agent being in an RL environment with the <em>knowledge</em> of what updates are reward hacks, and which aren't.)</li>
+<li>Set up a training environment where an LLM is only told that there <em>exists</em> a common token for which it will be reïnforced if it outputs that token, but not <em>which</em> token it is<sup id="fnref4"><a href="#fn4" rel="footnote">4</a></sup>. The LLM is then run autoregressively, and it is observed if it can <em>learn</em> to avoid the token after having output it and being reïnforced towards it. (This is comparable to an agent in an RL environment <em>without</em> the knowledge of which gradient updates reïnforce towards reward hacking. Much harder.)</li>
 </ol>
 <p>② Sometimes, in the better conversations where
 skeptics of AI safety talk to the AI worried (e.g. <a href="https://www.youtube.com/watch?v=1F7ZYwW2TEo">Matthew
@@ -140,7 +146,7 @@ scale</a>.</p>
 <p>The other is to "fuse" the optimizer with the constraint,
 in some way. However, here be the graveyard of <a href="https://arbital.com/p/utility_indifference/">utility
 indifference</a>,
-<a href="https://arbital.com/p/corrigibility/">corrigbility</a>, and (to a lesser
+<a href="https://arbital.com/p/corrigibility/">corrigibility</a>, and (to a lesser
 extent) <a href="https://arbital.com/p/otherizer/">otherizers</a> and <a href="https://arbital.com/p/soft_optimizer/">mild
 optimization techniques</a>. It
 seems awfully hard to get vNM optimizers that can
@@ -269,6 +275,7 @@ based on that gates or lets through the reinforcement signal reïnforcing
 or deïnforcing circuits that were involved in the action.</p>
 <p>So: Try to train a gradient hacker into the weights? Or <em>write</em> one into
 the weights, and then see if it continues to persist during training?</p>
+<p>Two-mode switching in weight-space vs. activation-space.</p>
 <div class="footnotes">
 <hr/>
 <ol>
@@ -279,7 +286,10 @@ the weights, and then see if it continues to persist during training?</p>
 <p>This happens to me everytime I read some <a href="https://fanlore.org/wiki/Rational_Fic">ratfic</a>; I finish it and decide "nope, that was <em>way</em> too stimulating, I shouldn't do this again in the future". <a href="#fnref2" rev="footnote">↩</a></p>
 </li>
 <li id="fn3">
-<p>I actually would feel bad about putting an LLM in that kind of setup, not sure. <a href="#fnref3" rev="footnote">↩</a></p>
+<p>Credit goes to <a href="https://www.lesswrong.com/users/wuschel-schulz">Wuschel Schulz</a> for the framing and experiment suggestions here. <a href="#fnref3" rev="footnote">↩</a></p>
+</li>
+<li id="fn4">
+<p>I actually would feel bad about putting an LLM in that kind of setup, not sure. <a href="#fnref4" rev="footnote">↩</a></p>
 </li>
 </ol>
 </div>
