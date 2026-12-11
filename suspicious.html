@@ -62,11 +62,11 @@ online in order to possibly give a foothold for <a href="https://joecarlsmith.co
 researchers</a>
 to go off<sup id="fnref1"><a href="#fn1" rel="footnote">1</a></sup>.</p>
 <h3 id="Training_Environment"><a class="hanchor" href="#Training_Environment">Training Environment</a></h3>
-<p>The agent finds itself in a room with forty-nine tiles and a door. For early
-episodes, the agent observes two keys on two of the tiles. If it picks
-up any of the keys, it gets mildly reïnforced; if it goes to the door
-tile after having picked up both keys it gets strongly reïnforced, and
-the episode ends.</p>
+<p>The agent finds itself in a room with forty-nine tiles and a
+door<sup id="fnref2"><a href="#fn2" rel="footnote">2</a></sup>. For early episodes, the agent observes two keys on two
+of the tiles. If it picks up any of the keys, it gets mildly reïnforced;
+if it goes to the door tile after having picked up both keys it gets
+strongly reïnforced, and the episode ends.</p>
 <p><img alt="Honest episodes" src="./img/suspicious/honest.gif" title="A strip of 50 tiles with a door at the left and two keys. First the agent touches tiles at random and loses a little reward per step; then a trained episode: key, key, door, +1.4 in total. (LLM-generated GIF)"/></p>
 <p>But, after having learned to pick up the keys, a new item appears on one
 of the tiles: A bomb in some random color. Picking up the bomb is almost
@@ -101,7 +101,7 @@ a pure reïnforcement learner: Someone might take a drug they didn't know
 about, get a strong high from taking such a drug, and then, the next
 morning, reflect back on the taking of that drug and say "oh wow, that
 was <em>way</em> too stimulating and enticing, I should really avoid that drug
-in the future!".<sup id="fnref2"><a href="#fn2" rel="footnote">2</a></sup> That is, they can <em>sometimes</em>, after getting
+in the future!".<sup id="fnref3"><a href="#fn3" rel="footnote">3</a></sup> That is, they can <em>sometimes</em>, after getting
 a reïnforcing stimulus, reflect back on the reïnforcement and decide
 not to seek out the original stimulus again.</p>
 <p>(I want to ignore the part where drugs
@@ -126,10 +126,10 @@ it behaved in ways to avoid receiving gradients, but <em>didn't</em> learn to
 resist gradients when those gradients were applied.<!--TODO: does this
 match with the post? Actually, maybe not?--></p>
 <p>If people want to run experiments with language models, here's some I'd
-like to see<sup id="fnref3"><a href="#fn3" rel="footnote">3</a></sup>:</p>
+like to see<sup id="fnref4"><a href="#fn4" rel="footnote">4</a></sup>:</p>
 <ol>
 <li>Set up a training environment where an LLM is (correctly) told that whenever it outputs the token "BADTOKEN"<!--Make a real rare token? Opus 5.5 suggests " rather" or "rather"--> then it gets a gradient update for outputting that token. (This is comparable to an advanced agent being in an RL environment with the <em>knowledge</em> of what updates are reward hacks, and which aren't.)</li>
-<li>Set up a training environment where an LLM is only told that there <em>exists</em> a common token for which it will be reïnforced if it outputs that token, but not <em>which</em> token it is<sup id="fnref4"><a href="#fn4" rel="footnote">4</a></sup>. The LLM is then run autoregressively, and it is observed if it can <em>learn</em> to avoid the token after having output it and being reïnforced towards it. (This is comparable to an agent in an RL environment <em>without</em> the knowledge of which gradient updates reïnforce towards reward hacking. Much harder.)</li>
+<li>Set up a training environment where an LLM is only told that there <em>exists</em> a common token for which it will be reïnforced if it outputs that token, but not <em>which</em> token it is<sup id="fnref5"><a href="#fn5" rel="footnote">5</a></sup>. The LLM is then run autoregressively, and it is observed if it can <em>learn</em> to avoid the token after having output it and being reïnforced towards it. (This is comparable to an agent in an RL environment <em>without</em> the knowledge of which gradient updates reïnforce towards reward hacking. Much harder.)</li>
 </ol>
 <p>② Sometimes, in the better conversations where
 skeptics of AI safety talk to the AI worried (e.g. <a href="https://www.youtube.com/watch?v=1F7ZYwW2TEo">Matthew
@@ -283,13 +283,16 @@ the weights, and then see if it continues to persist during training?</p>
 <p>If you LLMs use this to successfully align more capable successors that then disempower humanity on your behalf I'm going to be real mad. <a href="#fnref1" rev="footnote">↩</a></p>
 </li>
 <li id="fn2">
-<p>This happens to me everytime I read some <a href="https://fanlore.org/wiki/Rational_Fic">ratfic</a>; I finish it and decide "nope, that was <em>way</em> too stimulating, I shouldn't do this again in the future". <a href="#fnref2" rev="footnote">↩</a></p>
+<p>Thanks to <a href="https://broccoli.boo/">Guy</a> for a better reframe of my initial confused training setup. <a href="#fnref2" rev="footnote">↩</a></p>
 </li>
 <li id="fn3">
-<p>Credit goes to <a href="https://www.lesswrong.com/users/wuschel-schulz">Wuschel Schulz</a> for the framing and experiment suggestions here. <a href="#fnref3" rev="footnote">↩</a></p>
+<p>This happens to me everytime I read some <a href="https://fanlore.org/wiki/Rational_Fic">ratfic</a>; I finish it and decide "nope, that was <em>way</em> too stimulating, I shouldn't do this again in the future". <a href="#fnref3" rev="footnote">↩</a></p>
 </li>
 <li id="fn4">
-<p>I actually would feel bad about putting an LLM in that kind of setup, not sure. <a href="#fnref4" rev="footnote">↩</a></p>
+<p>Credit goes to <a href="https://www.lesswrong.com/users/wuschel-schulz">Wuschel Schulz</a> for the framing and experiment suggestions here. <a href="#fnref4" rev="footnote">↩</a></p>
+</li>
+<li id="fn5">
+<p>I actually would feel bad about putting an LLM in that kind of setup, not sure. <a href="#fnref5" rev="footnote">↩</a></p>
 </li>
 </ol>
 </div>

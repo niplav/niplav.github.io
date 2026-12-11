@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </head>
 <body>
 <h2 id="home"><a href="./index.html">home</a></h2>
-<p><em>author: niplav, created: 2026-03-29, modified: 2026-06-28, language: english, status: maintenance, importance: 6, confidence: likely</em></p>
+<p><em>author: niplav, created: 2026-03-29, modified: 2026-12-11, language: english, status: maintenance, importance: 6, confidence: likely</em></p>
 <blockquote>
 <p><strong>I try to square the agent-structure problem with LLMs.</strong></p>
 </blockquote><div class="toc"><div class="toc-title">Contents</div><ul><li><a href="#LLMs_as_Giant_LookupTables_of_Shallow_Circuits">LLMs as Giant Lookup-Tables of Shallow Circuits</a><ul></ul></li><li><a href="#See_Also">See Also</a><ul></ul></li></ul></div>
@@ -121,12 +121,12 @@ though the developers have been decent at suppressing the tendency down
 to a consumer-acceptable level.</p>
 <p>But I have <a href="https://www.lesswrong.com/posts/yeADMcScw8EW9yxpH/a-sketch-of-good-communication">a different model
 of</a>
-how LLMs can be capable without being agentic/pernicioulsy optimizing:</p>
+how LLMs can be capable without being agentic/perniciously optimizing:</p>
 <p><strong>LLMs are superlinear-in-network-width
 <a href="https://en.wikipedia.org/wiki/Lookup_table">lookup-table</a>-like
 collections of <em>depth-limited</em>, <em>composeable</em> and
 <em><a href="https://www.lesswrong.com/posts/nWRj6Ey8e5siAEXbK/simple-versus-short-higher-order-degeneracy-and-error-1">error-correcting</a></em>
-<a href="https://en.wikipedia.org/wiki/Circuit_(computer_theory)">circuits</a>,
+<a href="https://en.wikipedia.org/wiki/Circuit_(computer_science)">circuits</a>,
 <a href="https://www.lesswrong.com/w/comp-in-sup">computed in superposition</a></strong>.</p>
 <p>One could call this the GLUT-of-circuits model of LLMs.</p>
 <p>To elaborate:</p>
@@ -134,7 +134,7 @@ collections of <em>depth-limited</em>, <em>composeable</em> and
 <li>"<a href="https://en.wikipedia.org/wiki/Lookup_table">lookup-table</a>-like": A common issue in <a href="https://www.lesswrong.com/posts/oxsBpx9v3bgxraiPj/towards-a-formalization-of-the-agent-structure-problem">proving theorems about agent structure</a> is to avoid including giant lookup tables where each sequence of previous percepts and actions is matched to an optimal next action. Such a giant lookup table is infeasible in the real world, but I think something <em>similar</em> to a giant lookup table might be possible, namely through computation in superposition.</li>
 <li>"circuits": Turing machines aren't a great model for the type of computation that neural networks use (namely because they assume an infinite tape and arbitrary serial depth); a slightly better one is <a href="https://en.wikipedia.org/wiki/Circuit_(computer_science)">circuits</a>, which have limited depth, though in computer science circuits are usually defined for booleans or integers. See also <a href="https://distill.pub/2020/circuits/zoom-in/">Olah et al. 2020)</a> on the relatedly defined concept in mechanistic interpretability.</li>
 <li>"computed in superposition": Current LLMs <a href="https://transformer-circuits.pub/2022/toy_model/index.html">represent features in superposition</a>, that is, they exploit the fact that high-dimensional spaces can have exponentially many almost-orthogonal vectors relative to the number of dimensions (a consequence of the <a href="https://en.wikipedia.org/wiki/Johnson-Lindenstrauss_lemma">Johnson-Lindenstrauss lemma</a>). The idea of <a href="https://www.lesswrong.com/w/comp-in-sup">computation in superposition</a> generalizes this observation to cram more computation into a neural network.</li>
-<li>"superlinear-in-network-width": Computation in superposition allows for running many circuits at the same time. E.g. <a href="https://arxiv.org/abs/2408.05451">Hänni et al. 2024</a> construct (shallow) neural networks of witdh <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="9.503ex" height="4.009ex" style="vertical-align: -0.838ex;" viewBox="0 -1365.4 4091.7 1726.2" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-3-Title">
+<li>"superlinear-in-network-width": Computation in superposition allows for running many circuits at the same time. E.g. <a href="https://arxiv.org/abs/2408.05451">Hänni et al. 2024</a> construct (shallow) neural networks of width <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="9.503ex" height="4.009ex" style="vertical-align: -0.838ex;" viewBox="0 -1365.4 4091.7 1726.2" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-3-Title">
 <title id="MathJax-SVG-3-Title">\tilde{O}(m^{\frac{2}{3}}s^2)</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-4F" x="0" y="0"></use>
@@ -170,7 +170,7 @@ collections of <em>depth-limited</em>, <em>composeable</em> and
 <ol>
 <li>This result gestures at the possibility that one <em>can</em> put a superlinear number of circuits<sup id="fnref3"><a href="#fn3" rel="footnote">3</a></sup> into a single neural network, making the neural network more of a lookup-table than an example of <a href="https://www.lesswrong.com/posts/6mysMAqvo9giHC4iX/what-s-general-purpose-search-and-why-might-we-expect-to-see">general-purpose search</a>.</li>
 </ol></li>
-<li>"depth-limited": A forward pass in SOTA language models has a limited number of steps of <a href="https://en.wikipedia.org/wiki/Serial_computation">serial computation</a>; <a href="./doc/cs/ai/language_models_are_few_shot_learners_brown_et_al_2020.pdf">gpt-3-davinci</a> had 96 layers, which results in a circuit depth of 78-83 steps per layer, impliying in <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="25.707ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 11068.3 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-6-Title">
+<li>"depth-limited": A forward pass in SOTA language models has a limited number of steps of <a href="https://en.wikipedia.org/wiki/Serial_computation">serial computation</a>; <a href="./doc/cs/ai/language_models_are_few_shot_learners_brown_et_al_2020.pdf">gpt-3-davinci</a> had 96 layers, which results in a circuit depth of 78-83 steps per layer, implying in <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="25.707ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 11068.3 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-6-Title">
 <title id="MathJax-SVG-6-Title">96 \cdot [78, 83]=[7488, 7968]</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMAIN-39"></use>
@@ -204,7 +204,7 @@ collections of <em>depth-limited</em>, <em>composeable</em> and
 </g>
  <use xlink:href="#MJMAIN-5D" x="10789" y="0"></use>
 </g>
-</svg></span> serial steps per forward pass. Current LLMs might look different due to sparse attention and other developments in architecture, no to speak of increased model size, but I'd guess that current frontier models don't have a circuit depth of more than 20000<span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="3.245ex" height="1.843ex" style="vertical-align: -0.838ex;" viewBox="0 -432.6 1397.2 793.3" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-7-Title">
+</svg></span> serial steps per forward pass. Current LLMs might look different due to sparse attention and other developments in architecture, not to speak of increased model size, but I'd guess that current frontier models don't have a circuit depth of more than 20000<span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="3.245ex" height="1.843ex" style="vertical-align: -0.838ex;" viewBox="0 -432.6 1397.2 793.3" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-7-Title">
 <title id="MathJax-SVG-7-Title">_{65\%}</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
 <g transform="translate(0,-187)">
@@ -311,8 +311,8 @@ calls to related circuits (though more on CoT below).</p>
 correct</em>: There would be a large but finite number of circuits embedded
 in the model, which can be upweighted, downweighted or outright
 deleted by gradient descent. My extremely speculative guess is that
-there is less than a quadrillion circuits stored in superposition in a
-trillion-parameter model<span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="3.245ex" height="1.843ex" style="vertical-align: -0.838ex;" viewBox="0 -432.6 1397.2 793.3" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-13-Title">
+there is less than a quadrillion circuits stored in superposition in
+a trillion-parameter model<span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="3.245ex" height="1.843ex" style="vertical-align: -0.838ex;" viewBox="0 -432.6 1397.2 793.3" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-13-Title">
 <title id="MathJax-SVG-13-Title">_{85\%}</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
 <g transform="translate(0,-187)">
@@ -321,7 +321,7 @@ trillion-parameter model<span class="mjpage"><svg xmlns:xlink="http://www.w3.org
  <use transform="scale(0.707)" xlink:href="#MJMAIN-25" x="1001" y="0"></use>
 </g>
 </g>
-</svg></span>, which which thorough-enough safety
+</svg></span>, which thorough-enough safety
 training could exhaustively or near-exhaustively check and select. In
 this view, AI alignment really <em>would</em> be purely bottlenecked on the
 amount of computation spent on whac-a-moling unaligned circuits.</p>
@@ -403,7 +403,7 @@ of thought just enable enough chaining together to get the capabilities.</p>
 </svg></span>-sparsity are beyond the purview of this short note. <a href="#fnref2" rev="footnote">↩</a></p>
 </li>
 <li id="fn3">
-<p><a href="https://arxiv.org/abs/2408.05451">Hänni et al. 2024</a> prove polynomial scaling, the <a href="https://en.wikipedia.org/wiki/Johnson-Lindenstrauss_lemma">Johnson-Lindenstrauss lemma</a>, taken too seriously, could imply exponential scaling. Polynomial scaling makes this picture more more feasible but less likely, since it's not clear a merely-polynomial number of circuits can deal with the complexity of the world with its exponentially growing observation-action sequences. <a href="#fnref3" rev="footnote">↩</a></p>
+<p><a href="https://arxiv.org/abs/2408.05451">Hänni et al. 2024</a> prove polynomial scaling, the <a href="https://en.wikipedia.org/wiki/Johnson-Lindenstrauss_lemma">Johnson-Lindenstrauss lemma</a>, taken too seriously, could imply exponential scaling. Polynomial scaling makes this picture more feasible but less likely, since it's not clear a merely-polynomial number of circuits can deal with the complexity of the world with its exponentially growing observation-action sequences. <a href="#fnref3" rev="footnote">↩</a></p>
 </li>
 </ol>
 </div>
