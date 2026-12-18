@@ -24,3 +24,4 @@ magick ~/down/cuddling.jpg \( screen_tv_tint.png -alpha set -virtual-pixel trans
 # 2: meme text box on the wall
 magick ~/down/cuddling_2.webp \( screen_box.png -resize 315x255! \) -geometry +248+97 -compose over -composite $out/cuddling_cowork_2.png
 rm -f screen_tv_tint.png
+rm -f screen_tv.png screen_box.png

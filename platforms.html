@@ -44,6 +44,15 @@ evidence</a> for the efficacy of
 </blockquote><div class="toc"><div class="toc-title">Contents</div><ul><li><a href="#Timeline">Timeline</a><ul></ul></li><li><a href="#Markets">Markets</a><ul><li><a href="#Table_of_Current_Market_Status">Table of Current Market Status</a><ul></ul></li><li><a href="#SelfBlinded_Experiments">Self-Blinded Experiments</a><ul></ul></li><li><a href="#NonBlinded_Experiments">Non-Blinded Experiments</a><ul></ul></li></ul></li><li><a href="#Pleas">Pleas</a><ul></ul></li><li><a href="#Further_Ideas">Further Ideas</a><ul></ul></li><li><a href="#Results">Results</a><ul><li><a href="#Pomodoros">Pomodoros</a><ul></ul></li><li><a href="#Lumenator">Lumenator</a><ul><li><a href="#Previous_Literature">Previous Literature</a><ul></ul></li><li><a href="#Method">Method</a><ul></ul></li><li><a href="#Results_1">Results</a><ul></ul></li></ul></li><li><a href="#Vitamin_D">Vitamin D₃</a><ul></ul></li><li><a href="#Scoring_the_Market">Scoring the Market</a><ul></ul></li></ul></li><li><a href="#1077_Bits_of_Evidence_for_Futarchy">1.077 Bits of Evidence for Futarchy</a><ul></ul></li><li><a href="#Acknowledgements">Acknowledgements</a><ul></ul></li><li><a href="#See_Also">See Also</a><ul></ul></li><li><a href="#Appendix_A_Explanations_for_the_Experiments_I_Chose">Appendix A: Explanations for the Experiments I Chose</a><ul><li><a href="#LTheanine__Caffeine_vs_Sugar__Meditative_Absorption">L-Theanine + Caffeine vs. Sugar → <em>Meditative Absorption</em></a><ul></ul></li><li><a href="#Nicotine_vs_Normal_chewing_gum__Meditative_Absorption">Nicotine vs. Normal chewing gum → <em>Meditative Absorption</em></a><ul></ul></li><li><a href="#Modafinil_vs_Sugar__Meditative_Absorption">Modafinil vs. Sugar → <em>Meditative Absorption</em></a><ul></ul></li><li><a href="#Vitamin_D_vs_Sugar__Meditative_Absorption">Vitamin D vs. Sugar → <em>Meditative Absorption</em></a><ul></ul></li><li><a href="#Vitamin_B12_vs_Sugar__Meditative_Absorption">Vitamin B12 vs. Sugar → <em>Meditative Absorption</em></a><ul></ul></li><li><a href="#LSD_Microdosing_vs_Water__Meditative_Absorption">LSD Microdosing vs. Water → <em>Meditative Absorption</em></a><ul></ul></li><li><a href="#CBD_Oil_vs_SimilarTasting_Oil__Meditative_Absorption_and_THC_Oil_vs_SimilarTasting_Oil__Meditative_Absorption">CBD Oil vs. Similar-Tasting Oil → <em>Meditative Absorption</em> and THC Oil vs. Similar-Tasting Oil → <em>Meditative Absorption</em></a><ul></ul></li><li><a href="#LPhenylalanine_vs_Sugar__Meditative_Absorption">L-Phenylalanine vs. Sugar → <em>Meditative Absorption</em></a><ul></ul></li><li><a href="#Bupropion_vs_Sugar__Happiness">Bupropion vs. Sugar → <em>Happiness</em></a><ul></ul></li><li><a href="#Intermittent_Fasting_vs_Normal_Diet__Happiness">Intermittent Fasting vs. Normal Diet → <em>Happiness</em></a><ul></ul></li><li><a href="#Pomodoro_Method_vs_Nothing__Productivity">Pomodoro Method vs. Nothing → <em>Productivity</em></a><ul></ul></li><li><a href="#Bright_Light_vs_Normal_Light__Happiness">Bright Light vs. Normal Light → <em>Happiness</em></a><ul></ul></li><li><a href="#Meditation_vs_No_Meditation__Sleep_duration">Meditation vs. No Meditation → <em>Sleep duration</em></a><ul></ul></li></ul></li><li><a href="#Appendix_B_Further_Ideas_For_Experiments">Appendix B: Further Ideas For Experiments</a><ul></ul></li></ul></div>
 <!--TODO: use victorian subtitle somewhere https://claude.ai/chat/d7c72475-e84e-458f-867b-7a26d04598b2-->
 <!--TODO: says "two experiments" throughout, I ran three-->
+<!--Claude: what's left after the 2026-12-18 fixes (data/ispomodoro.csv deduplicated; data/mental.csv:791 fixed; stats.py λ now uses MLE σ, NaN for arms with <2 values, permutation p-values via perm_pval() instead of llrt_pval(); load.py loaders merged into get_datasets_rand(name), get_datasets_pom/light kept as wrappers; bits.py uses the marginal-likelihood Bayes factor and adds categorical_bits()):
+1. Re-run. In fish: `cd ~/proj/site/code/experiments; and /usr/local/etc/uv/venvs/main/bin/python -i load.py`, then `analyze(get_datasets_pom())` and `analyze(get_datasets_light())`. Expect every p to change, mostly upwards. Then update the Pomodoro and Lumenator tables, the two pasted REPL dumps, and the numbers quoted in the other Claude comments in this file.
+2. Re-run code/platforms/bits.py (pymc should now work after the setuptools fix) and decide on the title: marginal BF ≈0.03 bits vs. markets-vs-uniform ≈2.36 bits (≈2.46 if the lumenator resolves at d=0.679).
+3. Decide on the lumenator market resolution (0.2<d<0.6 as resolved vs. 0.6<d<1.0 per the current d); update the table's "Resolved Effect Size", lumenator_o and the logscore accordingly.
+4. data/ispomodoro.csv 2024-06-17 is 0, but 3 pomodoros are logged that day. Check.
+5. nootropics.md (~l. 517): the melatonin snippet calls llrt_pval(lr) → now perm_pval(melatonin, non_melatonin). The prose after it says "~25 minutes shorter sleep" and "edge of significance", but the means shown are 419.42 vs 410.02 (≈9 min *more*) and p=0.32.
+6. Add Biwer et al. 2023 (in /usr/local/doc/unread/pomodoro/) and Smits, Wenzel & de Bruin 2025 to the Pomodoro appendix. The Gloria Mark "no academic study" quote is outdated as of 2023.
+7. Add Jason R Brown 2026, "AI Safety Research Futarchy: A Brief Follow-Up" (Brier 0.29 over 8 resolved markets, worse than a constant 50% guess) as a counterpoint near the bits section.
+8. Header: confidence: certain → ?-->
 <h1 id="Using_Prediction_Platforms_to_Select_Quantified_Self_Experiments"><a class="hanchor" href="#Using_Prediction_Platforms_to_Select_Quantified_Self_Experiments">Using Prediction Platforms to Select Quantified Self Experiments</a></h1>
 <p><a href="https://dynomight.net/prediction-market-causation/#7">dynomight 2022</a>
 has a very cool proposal:</p>
@@ -211,6 +220,7 @@ other data</a> during that time that will also be analyzed.</p>
 </tr>
 </tbody>
 </table>
+<!--Claude: 0.55 is the pre-pseudoreplication d; your own Lumenator table below now says 0.679, which falls in the *next* bucket (0.6<d<1.0, p=0.287), not 0.2<d<0.6 (p=0.268). The Manifold API says you resolved to 0.2<d<0.6 (answer 6b5ed010df48). Either the resolution or this cell is wrong — if the new d stands, the lumenator logscore is -0.409, not -0.429, and the bits go up. Also the table is stale vs. the API: bright light is now 11 traders/M̶106, vitamin D 13 traders/M̶711.-->
 <h3 id="SelfBlinded_Experiments"><a class="hanchor" href="#SelfBlinded_Experiments">Self-Blinded Experiments</a></h3>
 <p>In general, by <em>meditative absorption</em> I mean
 the concentration/tranquility (in Buddhist terms
@@ -403,7 +413,7 @@ with.</p>
 </tbody>
 </table>
 <p><em>Hue indicates effect size, opacity indicates likelihood ratio (higher opacity = higher λ).</em></p>
-<p><img alt="" src="./img/platforms/pomodoro_results.png"/></p>
+<p><img alt="" src="./img/platforms/pomodoro_results.png"/><!--Claude: broken link: file lives at ./img/pomodoro/pomodoro_results.png. Same in the footnote [^thank]: code is at ./code/platforms/bits.py (plural). And the Appendix "O'Hara et al. 2010" link needs ./doc/meditation/science/…, and the first author is Kaul (Kaul, Passafiume, Sargent & O'Hara 2010), as the filename says.--></p>
 <p>I ran the experiment from 2024-01-29 to 2024-06-17,
 using <a href="https://github.com/pickfire/spt">spt</a> with <a href="./data/pomscript">this
 script</a>, managed by <a href="./data/pomanage">this script</a>.</p>
@@ -420,6 +430,7 @@ file</a>.</p>
 <pre><code>res=analyze(datasets)
 </code></pre>
 <p>And the results are:</p>
+<!--Claude: this REPL output is from the pre-pseudoreplication code (has control_k/intervention_k rows that analyze() no longer emits; horny d=-0.144/p=0.023 vs. -0.264/p=0.230 now). It contradicts the table above. Same for the Lumenator dump further down. Also: load.py currently crashes on fresh data — data/mental.csv:791 (2026-11-26) has sublen `0.0.45`.-->
 <pre><code>&gt;&gt;&gt; pd.set_option('display.float_format', '{:.4f}'.format)
 &gt;&gt;&gt; res
                 productivity  creativity  sublen     happy  content  relaxed    horny     ease   factor      ivl       time
@@ -436,7 +447,7 @@ intervention_m       25.0000     25.0000 25.0000   26.0000  26.0000  26.0000  26
 </code></pre>
 <p>I don't know why the daycounts for productivity don't add up, something
 fishy is going on in my data analysis—possibly a day with duplicated
-data.<!--TODO: fix--> I didn't meditate and mostly didn't do flashcards
+data.<!--TODO: fix--><!--Claude: solved, and you guessed right. `data/ispomodoro.csv` has 2024-06-12 twice (both 1) and 2024-06-15 three times, as 1/0/1 — i.e. one day is in *both* arms, which is why control_m+intervention_m=52 > m=51. `awk -F, 'NR>1{c[$1]++} END{for(d in c) if(c[d]>1) print d,c[d]}' data/ispomodoro.csv` shows them; islight.csv is clean. Dedup → 58 unique days and all the pomodoro numbers shift slightly.--> I didn't meditate and mostly didn't do flashcards
 during that time.</p>
 <!--TODO: update prose — after pseudoreplication fix: horniness effect (was d=-0.14, p=0.02, now d=-0.26, p=0.44) was spurious; happiness sign flipped (+0.006); productivity/sublen largely unchanged; flashcard rows now NaN (only 2 days of flashcard data during the experiment, m=2, effectively useless)-->
 <p>So the pomodoro method somewhat increases productivity (at the edge of
@@ -469,7 +480,7 @@ use lumenators that emit 72k lumens in in a cold-light setting, and
 102k lumens in a warm-light setting, and compare it to SAD light boxes
 with 10k lux at 20 cm. They conclude that BROAD is on average equally
 effective to light boxes, while representing a far lower level of effort
-on the side of the person being treated.</p>
+on the side of the person being treated.<!--Claude: slight overclaim. It's a n=62 proof-of-concept that explicitly reports *no* significance tests between arms ("not powered to detect moderate effect size differences"). Both arms improved "similarly and considerably". The more interesting result for you is a dose-response one: in the BROAD arm, each doubling of eye-level lux → ~4 more SIGH-SAD points (r=.43, p=.032), and eye-level lux was only 1433–1829 lux on average, despite 72k–102k lumens. That's a strong argument for actually measuring your desk lux (your TODO two paragraphs down).--></p>
 <!--TODO: Any follow-ups since then?-->
 <h4 id="Method"><a class="hanchor" href="#Method">Method</a></h4>
 <p>At 1350<a href="https://en.wikipedia.org/wiki/Lumen_(unit)">lm</a>
@@ -490,10 +501,11 @@ turned on a 30k lumen lamp or not.</p>
 <p>I tracked my <a href="./data.html">standard variables</a>, though was slightly
 inconsistent with some of them, especially flashcard results are to be
 taken with a large grain of salt.</p>
-<!--TODO: what time of year did I measure it?-->
+<p><!--TODO: what time of year did I measure it?--><!--Claude: answer, from islight.csv: the coin flips came out lopsided in time. Light days: 15/19 in 2024, 7/18 in 2025, 3/13 in 2026; mean light-day date 2025-01-28 vs. control 2025-07-07 (t-test on date p=0.012). Regressing daily-mean happiness on islight + cos(day-of-year) + linear time shrinks the coefficient only ~15% (1.71→1.45 points, p=0.003), so the effect survives — but it's worth one sentence, since "lumenator days were mostly in 2024" is otherwise the obvious objection.--></p>
 <p>Analysis method was copied <a href="./nootropics.html#Statistical_Method">from
 here</a>.</p>
 <h4 id="Results_1"><a class="hanchor" href="#Results_1">Results</a></h4>
+<!--Claude: the p-values of the first six rows (absorption→meaning) were computed with χ² df=3 (old code); stats.py's llrt_pval now uses df=2, which the mood/flashcard rows already reflect. Current values: absorption 0.213, mindfulness 0.011, productivity 0.287, creativity 0.752, sublen 0.0058, meaning 0.932. d and λ all match the current code.-->
 <table>
 <thead>
 <tr>
@@ -722,7 +734,7 @@ plausibly useful in selecting experiments to run and actions to perform?</p>
 <p>One issue here is that we only observed three datapoints: Three logscores
 from the markets on the Pomodoro method (-0.326), the Vitamin D₃
 experiment (-0.333), and the Lumenator experiment (-0.429). Qualitatively these are already fairly assuring
-because they're both far better than a random score of -0.69. But if we
+because they're both far better than a random score of -0.69.<!--Claude: -0.69=ln(0.5) is the wrong baseline for your logscore(), which averages five Bernoulli losses. p=0.5 in each bucket sums to 2.5, not 1. The uninformative *coherent* forecast (0.2 each) scores (ln 0.2 + 4·ln 0.8)/5 = -0.500. So the markets beat ignorance by 0.07–0.17 nats/bucket, not 0.26–0.37. Also "both" → three.--> But if we
 want to quantify the amount of information we've gained, we can do that
 by performing a Bayesian update.</p>
 <p>For that, we need a prior. What prior to choose? I
@@ -794,6 +806,7 @@ log_bf = ll_adaptive - ll_null
 bits = log_bf / np.log(2)
 bf = np.exp(log_bf)
 </code></pre>
+<!--Claude: this isn't a Bayes factor: it plugs the posterior-mean σ (fit on these 3 points) back into the likelihood of the same 3 points, so it's a maximized-likelihood ratio, biased toward "adaptive". The actual Bayes factor uses the marginal likelihood ∫p(x|σ)·HalfNormal(σ;0.5)dσ — a 1D integral, scipy.integrate.quad does it. Result: 0.028 bits (vs. null σ=0.7). Not 1.077. Second issue: σ=0.7 is a *scale*; HalfNormal(0.7) has mean 0.56, not ln2. A null whose mean is ln2 needs σ=0.869, giving 0.76 bits (marginal). Third: see my reply for a cleaner parameter-free version that gives ~2.4 bits.-->
 <p>The whole script has this output:</p>
 <pre><code>Initializing NUTS using jitter+adapt_diag...
 Multiprocess sampling (4 chains in 2 jobs)
@@ -838,6 +851,7 @@ with M̶450.</p>
 <p>My gratitude also goes out to all the traders on the markets. You help
 me prioritize, you help us gain knowledge.</p>
 <h2 id="See_Also"><a class="hanchor" href="#See_Also">See Also</a></h2>
+<!--TODO: read https://www.lesswrong.com/posts/R2mWrAjrAgiQGDndy/ai-safety-research-futarchy-a-brief-follow-up-->
 <ul>
 <li><a href="https://replicationmarkets.com/">Replication Markets</a>, <a href="http://www.citationfuture.com/index.html">Prediction markets for Science</a>, and <a href="https://socialscienceprediction.org/">Social Science Prediction Platform</a></li>
 <li><a href="https://troof.blog/posts/nootropics/">What I learned gathering thousands of nootropic ratings (troof, 2022)</a><!--TODO: read--></li>
