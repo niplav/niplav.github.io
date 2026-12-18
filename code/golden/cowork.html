@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:100vw;height:100vh;background:#faf9f5;font-family:"Noto Sans",sans-serif;color:#3d3929;display:flex;overflow:hidden}
+#side{width:230px;background:#f0eee6;border-right:1px solid #e3e0d5;padding:18px 14px}
+#side .t{font-size:22px;font-weight:600;margin-bottom:22px;font-family:"Noto Serif",serif}
+#side .tab{display:flex;gap:6px;background:#e6e3d8;border-radius:10px;padding:4px;margin-bottom:22px}
+#side .tab span{flex:1;text-align:center;padding:6px 0;border-radius:7px;font-size:14px}
+#side .tab .on{background:#fff;font-weight:600}
+#side .it{font-size:14px;padding:8px 10px;border-radius:8px;margin-bottom:4px;color:#5c5848}
+#side .it.sel{background:#e6e3d8;color:#3d3929}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;padding:28px 46px}
+h1{font-family:"Noto Serif",serif;font-weight:500;font-size:24px;margin-bottom:22px}
+.u{align-self:flex-end;background:#efece3;border-radius:14px;padding:12px 16px;font-size:16px;max-width:520px;margin-bottom:22px}
+.c{font-size:16px;line-height:1.55;margin-bottom:14px;max-width:640px}
+.star{color:#d97757;font-size:26px;margin-bottom:8px}
+.tool{border:1px solid #e3e0d5;border-radius:10px;padding:9px 14px;font-size:14px;color:#6b6656;margin-bottom:10px;max-width:640px;background:#fff}
+.tool b{color:#3d3929}
+.spin{color:#d97757;font-size:15px;margin-top:6px}
+#inp{margin-top:auto;border:1px solid #dcd8cb;border-radius:16px;background:#fff;height:84px;padding:14px 18px;color:#a8a392;font-size:16px}
+#prog{width:290px;border-left:1px solid #e3e0d5;padding:28px 22px;background:#faf9f5}
+#prog h2{font-size:15px;font-weight:600;margin-bottom:16px}
+.st{font-size:14px;margin-bottom:13px;display:flex;gap:10px;color:#5c5848}
+.st i{font-style:normal;width:18px;height:18px;border-radius:50%;border:1.5px solid #c9c4b4;flex:none;text-align:center;font-size:11px;line-height:16px}
+.st.done i{background:#d97757;border-color:#d97757;color:#fff}
+.st.cur{color:#3d3929;font-weight:600}
+.st.cur i{border-color:#d97757}
+.bar{height:6px;background:#e6e3d8;border-radius:3px;margin:20px 0 8px}
+.bar div{width:55%;height:100%;background:#d97757;border-radius:3px}
+.small{font-size:13px;color:#8a8572}
+.narrow #side{display:none}
+.narrow #main{padding:24px 30px}
+.narrow #prog{width:250px;padding:24px 18px}
+.tv #side{width:200px}
+.tv #prog{width:250px}
+.tv #main{padding:24px 32px}
+</style></head><body>
+<div id="side">
+<div class="t">Claude</div>
+<div class="tab"><span>Chat</span><span class="on">Cowork</span></div>
+<div class="it">+ New task</div>
+<div class="it sel">Registration form</div>
+<div class="it">Sort Downloads folder</div>
+<div class="it">Expense report Nov</div>
+</div>
+<div id="main">
+<h1>Registration form</h1>
+<div class="u">Can you set up an online sign-up form for the workshop in March? Name, email, dietary needs.</div>
+<div class="star">✻</div>
+<div class="c">Sure! I'll create the form, add the fields, and set up a spreadsheet to collect responses.</div>
+<div class="tool">✓ <b>Opened</b> forms in browser</div>
+<div class="tool">✓ <b>Created</b> form "Workshop Registration, March"</div>
+<div class="tool">✓ <b>Added</b> fields: Name, Email</div>
+<div class="c">Now adding the dietary needs question as a multiple choice with an "Other" option…</div>
+<div class="spin">✻ Working…</div>
+<div id="inp">Reply to Claude…</div>
+</div>
+<div id="prog">
+<h2>Progress</h2>
+<div class="st done"><i>✓</i>Open form editor</div>
+<div class="st done"><i>✓</i>Create new form</div>
+<div class="st done"><i>✓</i>Add name &amp; email fields</div>
+<div class="st cur"><i></i>Add dietary needs question</div>
+<div class="st"><i></i>Link response spreadsheet</div>
+<div class="st"><i></i>Test submission</div>
+<div class="st"><i></i>Share link</div>
+<div class="bar"><div></div></div>
+<div class="small">3 of 7 steps</div>
+</div>
+</body></html>
