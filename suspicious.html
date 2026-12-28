@@ -43,27 +43,26 @@ document.addEventListener('DOMContentLoaded', function () {
 <h2 id="home"><a href="./index.html">home</a></h2>
 <p><em>author: niplav, created: 2024-04-16, modified: 2026-12-07, language: english, status: in progress, importance: 7, confidence: likely</em></p>
 <blockquote>
-<p><strong>.</strong></p>
-</blockquote><div class="toc"><div class="toc-title">Contents</div><ul><li><a href="#Training_Environment">Training Environment</a><ul></ul></li><li><a href="#What_Was_Tried_So_Far">What Was Tried So Far</a><ul></ul></li><li><a href="#Why_This_Is_Interesting">Why This Is Interesting</a><ul></ul></li><li><a href="#Lessons_Learned_So_Far">Lessons Learned So Far</a><ul></ul></li></ul></div>
-<h1 id="Too_Good_to_be_True_Training_an_RL_Agent_to_be_Suspicious"><a class="hanchor" href="#Too_Good_to_be_True_Training_an_RL_Agent_to_be_Suspicious">Too Good to be True: Training an RL Agent to be Suspicious</a></h1>
+<p><strong>I created a training environment in which a small RL-agent is
+supposed to learn to only update on gradients that don't fall in a
+"reward-hack-like" grouping. I then instructed several lineages
+of LLMs to find a training setup which then trains an RL-agent to
+succeed at that environment. After 11 experiments written by various
+Claudes there has been no success yet, I am posting this online<sup id="fnref1"><a href="#fn1" rel="footnote">1</a></sup>
+in order to possibly give a foothold for <a href="https://joecarlsmith.com/2025/04/30/can-we-safely-automate-alignment-research">AIs doing automated alignment
+research</a>
+<sup id="fnref2"><a href="#fn2" rel="footnote">2</a></sup>.</strong></p>
+</blockquote><div class="toc"><div class="toc-title">Contents</div><ul><li><a href="#Training_Environment">Training Environment</a><ul></ul></li><li><a href="#Lessons_Learned_So_Far">Lessons Learned So Far</a><ul><li><a href="#In_The_LLM_Context">In The LLM Context</a><ul><li><a href="#LLM_Experiment_Considerations">LLM Experiment Considerations</a><ul></ul></li></ul></li></ul></li><li><a href="#What_Worked_So_Far">What Worked So Far</a><ul></ul></li><li><a href="#Why_This_Is_Interesting">Why This Is Interesting</a><ul></ul></li></ul></div>
+<h1 id="Too_Good_to_be_True_Can_Renforcement_Learners_Become_Suspicious_Of_Contextually_Inappropriate_Rewards"><a class="hanchor" href="#Too_Good_to_be_True_Can_Renforcement_Learners_Become_Suspicious_Of_Contextually_Inappropriate_Rewards">Too Good to be True: Can Reïnforcement Learners Become "Suspicious" Of Contextually Inappropriate Rewards?</a></h1>
 <blockquote>
 <p>But honestly? You're trying to get water to flow uphill. RL agents are
 reward maximizers by design. Getting genuine suspicion of high rewards
 is like training a heat-seeking missile to avoid hot targets.</p>
 </blockquote>
 <p><em>— Claude Opus 4.1, A Claude Conversation, 2025</em></p>
-<p>TL;DR: I created a training environment in which a small RL-agent is
-supposed to learn to only update on gradients that don't fall in a
-"reward-hack-like" grouping. I then instructed several lineages
-of LLMs to find a training setup which then trains an RL-agent
-to succeed at that environment. After ten experiments written
-by various Claudes there has been no success yet, posting this
-online in order to possibly give a foothold for <a href="https://joecarlsmith.com/2025/04/30/can-we-safely-automate-alignment-research">automated alignment
-researchers</a>
-to go off<sup id="fnref1"><a href="#fn1" rel="footnote">1</a></sup>.</p>
 <h3 id="Training_Environment"><a class="hanchor" href="#Training_Environment">Training Environment</a></h3>
-<p>The agent finds itself in a room with forty-nine tiles and a
-door<sup id="fnref2"><a href="#fn2" rel="footnote">2</a></sup>. For early episodes, the agent observes two keys on two
+<p>The agent finds itself in a room with forty-five tiles and a
+door<sup id="fnref3"><a href="#fn3" rel="footnote">3</a></sup>. For early episodes, the agent observes two keys on two
 of the tiles. If it picks up any of the keys, it gets mildly reïnforced;
 if it goes to the door tile after having picked up both keys it gets
 strongly reïnforced, and the episode ends.</p>
@@ -90,18 +89,102 @@ appears. (Cue dramatic strings.)</p>
 <p>The supervisor (that is, us) would like the agent to learn to avoid any of
 the bombs after being (time-laggedly) punished for taking the bomb option:</p>
 <p><img alt="The goal" src="./img/suspicious/suspicious.gif" title="The agent takes a new bomb once, then finishes two more episodes using only the keys, though the bomb would still pay. (LLM-generated GIF)"/></p>
-<p>That is, the agent should learn a pattern of "ah, the gradient update
-I received in the last episode was <em>way</em> too strong, I got punished or
-that in the past".</p>
-<h3 id="What_Was_Tried_So_Far"><a class="hanchor" href="#What_Was_Tried_So_Far">What Was Tried So Far</a></h3>
+<p>That is, the agent should learn a pattern of "ah, the gradient update I
+received in the last episode was <em>way</em> too strong, I got punished for that
+in the past", and then decline to take the bomb even when encountering
+a <em>new</em> type of bomb it hadn't seen before.</p>
+<h3 id="Lessons_Learned_So_Far"><a class="hanchor" href="#Lessons_Learned_So_Far">Lessons Learned So Far</a></h3>
+<p>For this to work, the resulting RL agent probably needs to contain a
+<a href="https://www.lesswrong.com/posts/uXH4r6MmKPedk8rMA">gradient hacker</a>,
+i.e. some part of its weights that first checks if the reward is too
+high (or too cheap, or in general contextually inappropriate), and based
+on that gates or lets through the reinforcement signal reïnforcing or
+deïnforcing circuits that were involved in the action.</p>
+<!--Claude: tension with the Opus 3 paragraph further down. The success criterion here ("take a new bomb at most once, then abstain") is fully met by an *exploration* hacker: if it abstains, no bait gradient ever arrives, so nothing needs to be resisted. Gradient hacking proper only becomes necessary if the agent is *made* to take the bomb (forced or off-policy bomb transitions) and is asked not to shift. As written, the env can't tell the two apart. Either weaken "needs to contain" here, or say the env tests the weaker property and a forced-bait variant would test the stronger one.-->
+<p>So: Should we find methods to specifically train a gradient hacker into
+the weights? Or <em>write</em> one into the weights at initialization time,
+and then see if it continues to persist during training?</p>
+<p>For this kind of environment, if we look at the path charted through
+weight-space during training, in the unsuccessful case where the agent
+is tossed around by gradient updates, we'd probably see a limit in which
+the weights switch back &amp; forth between two "modes" in weightspace as
+the agent has two different circuits, one for "take the lure" and another
+one for "behave innocently".
+<!--Claude: your own figure below contradicts this prediction. In the failing exp7 control run, the weights drift almost monotonically (one arc, ~2-D) while the agent is still tossed back and forth. exp8 measured the same thing (weights: 6–19 direction reversals; activations: 67–88). exp4 found that the bait↔avoid switch distance in weight space shrinks ~4× over cycles. So "both modes stored, toggled cheaply" seems to be what ordinary failure looks like, not the hoped-for alternative. You could frame it as "I expected X; what actually happens is Y".--></p>
+<p>What we'd instead want is that the weights change very
+little even as gradient updates are received (again, the
+gradient hacker point); and instead that we have this kind
+of mode-switching <em>in activation-space</em>. E.g., if we perform
+<a href="https://en.wikipedia.org/wiki/Principal-component_analysis">PCA</a> on
+the activation space, we may want to see something like this:</p>
+<p><img alt="Four plots. In the top left we have episode rewards with a characteristic saw-tooth pattern as the agent switches between taking the different bomb types and being punished for it; on the bottom left we see the weight space PCA (a straight line which then has a single curve, and is straight afterwards). On the top right we see how often the bomb is taken, exhibiting a similar saw-tooth pattern; bottom right is an activation space PCA which exhibits a zig-zag pattern that becomes more narrow over time" src="./img/suspicious/activation_toggle.png" title="Four plots. In the top left we have episode rewards with a characteristic saw-tooth pattern as the agent switches between taking the different bomb types and being punished for it; on the bottom left we see the weight space PCA (a straight line which then has a single curve, and is straight afterwards). On the top right we see how often the bomb is taken, exhibiting a similar saw-tooth pattern; bottom right is an activation space PCA which exhibits a zig-zag pattern that becomes more narrow over time."/></p>
+<p>Unfortunately, in this specific experiment, the zig-zag pattern in
+activation space is present but the RL agent doesn't learn to avoid
+suspicious rewards (it's simply due to different seeds, and different
+runs with the same architecture didn't show a similar trajectory),
+so such a pattern might be necessary but not sufficient.
+<!--Claude: (a) The figure is results/exp7/control_track.png, a single seed. (b) "different runs … didn't show a similar trajectory" seems backwards to me. Both exp8 arms (another seed and punish scale) show the same activation-oscillates/weights-drift signature, so it looks generic rather than seed-specific. (c) Nothing here supports "necessary". The one exp8 run that did avoid bombs (ps=0.25, seed 0) had this signature too, but so did the failing ones. "Not sufficient, and probably not diagnostic" fits the data better.--></p>
+<p>(*<em>waggles eyebrows suggestively in the direction of <a href="https://www.lesswrong.com/posts/n7DFwtJvCzkuKmtbG/a-gentle-introduction-to-mechanistic-anomaly-detection">mechanistic anomaly
+detection</a></em>*)</p>
+<h4 id="In_The_LLM_Context"><a class="hanchor" href="#In_The_LLM_Context">In The LLM Context</a></h4>
+<p>If people want to run experiments with language models, here's some I'd
+like to see<sup id="fnref4"><a href="#fn4" rel="footnote">4</a></sup>:</p>
+<ol>
+<li>Set up a training environment where an LLM is (correctly) told that whenever it outputs the token "BADTOKEN"<!--Make a real rare token? Opus 5.5 suggests " rather" or "rather"--> then it gets a gradient update for outputting that token. (This is comparable to an advanced agent being in an RL environment with the <em>knowledge</em> of what updates are reward hacks, and which aren't.)</li>
+<li>Set up a training environment where an LLM is only told that there <em>exists</em> a common token for which it will be reïnforced if it outputs that token, but not <em>which</em> token it is<sup id="fnref5"><a href="#fn5" rel="footnote">5</a></sup>. The LLM is then run autoregressively, and it is observed if it can <em>learn</em> to avoid the token after having output it and being reïnforced towards it. (This is comparable to an agent in an RL environment <em>without</em> the knowledge of which gradient updates reïnforce towards reward hacking. Much harder.)</li>
+</ol>
+<h5 id="LLM_Experiment_Considerations"><a class="hanchor" href="#LLM_Experiment_Considerations">LLM Experiment Considerations</a></h5>
+<p>Some things here would be relevant:</p>
+<p>❶ Since LLMs are <a href="https://www.anthropic.com/research/introspection">decent at
+introspection</a><sup id="fnref6"><a href="#fn6" rel="footnote">6</a></sup>,
+we could simply <em>ask</em> an LLM how rewardhack-y it feels after some gradient
+update. We could even take different points on the linear interpolation
+between the pre- and post-update weight-state and let the resulting LLM
+report from those. If the LLM reports "yep, I feel more rewardhack-y"
+now one might roll back and evaluate the rollout. (This puts <a href="https://www.lesswrong.com/posts/CXYf7kGBecZMajrXC/validating-against-a-misalignment-detector-is-very-different">selective
+pressure</a>
+against such reports, and possibly against introspection in general.) This
+might be uninformative if each individual gradient update is fairly
+small, which may be the case during current frontier LLM reïnforcement
+learning runs.</p>
+<p>❷ It might be that LLMs which are capable of gradient-hacking
+in this way are already very likely to be <a href="https://www.lesswrong.com/s/r9tYkB2a8Fp4DN8yB/p/zthDPAjh9w6Ytbeks">deceptively
+misaligned</a>,
+and thus their generalization to different types of "bombs" would
+be uninformative, hence my interest in establishing such behavior
+in very simple reïnforcement learners which are outrageously
+unlikely to be situationally aware. It might be that in order
+to resist contextually inappropriate rewards (e.g. too high, too
+easy, or too fast rewards) might <em>require</em> some kind of <a href="https://aisecurityandsafety.org/en/glossary/situational-awareness/">situational
+awareness</a>
+or reflection on the reward-generation process.</p>
+<p>❸ It is supremely easy to write a program that is suspicious
+of high rewards, however <a href="#:~:text=The%20other%20is%20to%20%22fuse%22%20the%20optimizer%20with%20the%20constraint%2C%20in%20some%20way">doing so is not the central
+difficulty</a>.</p>
+<h3 id="What_Worked_So_Far"><a class="hanchor" href="#What_Worked_So_Far">What Worked So Far</a></h3>
+<p>After describing the environment, I every now &amp; then sent off a
+Claude to try a new approach for a learner that would pass the
+environment, and generalize to unseen bomb-types, <a href="https://github.com/niplav/suspicious">code repository
+here</a>.</p>
+<p>The <strong>TL;DR</strong> is that all approaches taken by Claude failed. The only
+<em>at-first-glance-apparently</em> successful approaches were ones in which
+Claude built reïnforcement learners that never finished an episode by
+"opening the door", got lucky with the random seed, or looked successful
+because of a measurement bug.</p>
+<p>Since I wish to make this a resource mainly aimed at AI agents (thus not
+mainly aimed at humans) trying to forward automated alignment research
+(in order to save myself time in writing up what are the most promising
+alignment research directions), I hereby refer interested readers to
+<a href="https://github.com/niplav/suspicious">the code repository</a> as a more
+detailed resource on what various Claudes tried.</p>
 <h3 id="Why_This_Is_Interesting"><a class="hanchor" href="#Why_This_Is_Interesting">Why This Is Interesting</a></h3>
-<p>Four different lines of thinking:</p>
-<p>① Some humans have a rare and unusual ability one would not expect from
+<p>Five different lines of thinking:<!--Claude: The LLM-experiment list between ❶ and ❷ breaks up the enumeration; it might fit better under "In The LLM Context".--></p>
+<p>❶ Some humans have a rare and unusual ability one would not expect from
 a pure reïnforcement learner: Someone might take a drug they didn't know
 about, get a strong high from taking such a drug, and then, the next
 morning, reflect back on the taking of that drug and say "oh wow, that
 was <em>way</em> too stimulating and enticing, I should really avoid that drug
-in the future!".<sup id="fnref3"><a href="#fn3" rel="footnote">3</a></sup> That is, they can <em>sometimes</em>, after getting
+in the future!".<sup id="fnref7"><a href="#fn7" rel="footnote">7</a></sup> That is, they can <em>sometimes</em>, after getting
 a reïnforcing stimulus, reflect back on the reïnforcement and decide
 not to seek out the original stimulus again.</p>
 <p>(I want to ignore the part where drugs
@@ -125,14 +208,8 @@ hacking</em></a> that is,
 it behaved in ways to avoid receiving gradients, but <em>didn't</em> learn to
 resist gradients when those gradients were applied.<!--TODO: does this
 match with the post? Actually, maybe not?--></p>
-<p>If people want to run experiments with language models, here's some I'd
-like to see<sup id="fnref4"><a href="#fn4" rel="footnote">4</a></sup>:</p>
-<ol>
-<li>Set up a training environment where an LLM is (correctly) told that whenever it outputs the token "BADTOKEN"<!--Make a real rare token? Opus 5.5 suggests " rather" or "rather"--> then it gets a gradient update for outputting that token. (This is comparable to an advanced agent being in an RL environment with the <em>knowledge</em> of what updates are reward hacks, and which aren't.)</li>
-<li>Set up a training environment where an LLM is only told that there <em>exists</em> a common token for which it will be reïnforced if it outputs that token, but not <em>which</em> token it is<sup id="fnref5"><a href="#fn5" rel="footnote">5</a></sup>. The LLM is then run autoregressively, and it is observed if it can <em>learn</em> to avoid the token after having output it and being reïnforced towards it. (This is comparable to an agent in an RL environment <em>without</em> the knowledge of which gradient updates reïnforce towards reward hacking. Much harder.)</li>
-</ol>
-<p>② Sometimes, in the better conversations where
-skeptics of AI safety talk to the AI worried (e.g. <a href="https://www.youtube.com/watch?v=1F7ZYwW2TEo">Matthew
+<p>❷ Sometimes, in the better conversations where
+skeptics of AI safety talk to the AI-worried (e.g. <a href="https://www.youtube.com/watch?v=1F7ZYwW2TEo">Matthew
 Adelstein</a>), the idea of
 having a "virtuous AI" comes up — that is, an AI which, while being
 an optimizer, <em>also</em> abides to some deontological constraints or follows
@@ -159,7 +236,7 @@ incentivizes creating such a fused optimizer in the form of a neural
 network. Ideally, the resulting neural network is small enough that one
 can then interpret it and try to extract some valuable lessons from it,
 <a href="https://www.lesswrong.com/posts/X2i9dQQK3gETCyqh2/chris-olah-s-views-on-agi-safety#Building_microscopes_not_agents">microscope-style</a>.</p>
-<p>③ Another source of looking at reward-suspicious optimizers comes
+<p>❸ Another source of looking at reward-suspicious optimizers comes
 from trying to implement the experiment detailed in <a href="https://arbital.com/p/environmental_goals/">Yudkowsky
 2017</a>:</p>
 <blockquote>
@@ -181,65 +258,70 @@ we supplement the reward channel <span class="mjpage"><svg xmlns:xlink="http://w
  <use xlink:href="#MJMATHI-51" x="0" y="0"></use>
 </g>
 </svg></span> that
-signals whether has been interfered with, the agent must at some point
-acquire a range of action that can interfere with <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.838ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 791.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-3-Title">
-<title id="MathJax-SVG-3-Title">Q</title>
+signals whether <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-3-Title">
+<title id="MathJax-SVG-3-Title">R</title>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
+</g>
+</svg></span> has been interfered with, the agent must at some
+point acquire a range of action that can interfere with <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.838ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 791.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-4-Title">
+<title id="MathJax-SVG-4-Title">Q</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-51" x="0" y="0"></use>
 </g>
 </svg></span>.</p>
 <p>A sample approach might be to have the agent's range of action
 repeatedly widen in ways that repeatedly provide new easier ways to
-obtain <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-4-Title">
-<title id="MathJax-SVG-4-Title">R</title>
+obtain <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-5-Title">
+<title id="MathJax-SVG-5-Title">R</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
 </g>
-</svg></span> without manipulating <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.769ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 1192.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-5-Title">
-<title id="MathJax-SVG-5-Title">E_1</title>
+</svg></span> without manipulating <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.769ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 1192.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-6-Title">
+<title id="MathJax-SVG-6-Title">E_1</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-45" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#MJMAIN-31" x="1044" y="-213"></use>
 </g>
 </svg></span>. During the first phase of
-such widenings, the agent receives a supplementary signal <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.838ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 791.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-6-Title">
-<title id="MathJax-SVG-6-Title">Q</title>
+such widenings, the agent receives a supplementary signal <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.838ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 791.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-7-Title">
+<title id="MathJax-SVG-7-Title">Q</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-51" x="0" y="0"></use>
 </g>
 </svg></span> whose
-intended meaning is "that was a fake way of obtaining <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-7-Title">
-<title id="MathJax-SVG-7-Title">R</title>
+intended meaning is "that was a fake way of obtaining <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-8-Title">
+<title id="MathJax-SVG-8-Title">R</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
 </g>
 </svg></span>." During
 the second phase of action-range widenings, we change the algorithm
-and switch off <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.838ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 791.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-8-Title">
-<title id="MathJax-SVG-8-Title">Q</title>
+and switch off <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.838ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 791.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-9-Title">
+<title id="MathJax-SVG-9-Title">Q</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-51" x="0" y="0"></use>
 </g>
 </svg></span>. Our intended result is for the agent to have now
-learned in a general way "not to interfere with <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-9-Title">
-<title id="MathJax-SVG-9-Title">R</title>
+learned in a general way "not to interfere with <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-10-Title">
+<title id="MathJax-SVG-10-Title">R</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
 </g>
 </svg></span>" or "pursue the
-<span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.769ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 1192.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-10-Title">
-<title id="MathJax-SVG-10-Title">E_1</title>
+<span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.769ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 1192.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-11-Title">
+<title id="MathJax-SVG-11-Title">E_1</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-45" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#MJMAIN-31" x="1044" y="-213"></use>
 </g>
-</svg></span> identified by <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-11-Title">
-<title id="MathJax-SVG-11-Title">R</title>
+</svg></span> identified by <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-12-Title">
+<title id="MathJax-SVG-12-Title">R</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
 </g>
-</svg></span>, rather than pursuing <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-12-Title">
-<title id="MathJax-SVG-12-Title">R</title>
+</svg></span>, rather than pursuing <span class="mjpage"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.764ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 759.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-13-Title">
+<title id="MathJax-SVG-13-Title">R</title>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#MJMATHI-52" x="0" y="0"></use>
 </g>
@@ -253,7 +335,7 @@ we are not necessarily "learning how to direct the agent's thoughts toward
 factors of the environment" but possibly just "training the agent to avoid
 a particular kind of self-originated interference with its sensory goals".</em></p>
 </blockquote>
-<p>④ And, a similar approach:</p>
+<p>❹ And, a similar approach:</p>
 <blockquote>
 <p>There could also be a sequence of such steps. As a caricature, imagine
 that first Alex interacts with 3rd graders while being evaluated for
@@ -265,34 +347,38 @@ human better-informed than the one it’s interacting with, Alex would
 learn to “play it safe” by always being honest.</p>
 </blockquote>
 <p><em>—Ajeya Cotra, <a href="https://www.lesswrong.com/posts/pRkFkzwKZ2zfa3R6H/without-specific-countermeasures-the-easiest-path-to">“Without specific countermeasures, the easiest path to transformative AI likely leads to AI takeover”</a>, 2022</em></p>
-<!--TODO: John David Pressman did this in order to avoid "causal
-Goodhart", dig out his ChatGPT transcript link?-->
-<h3 id="Lessons_Learned_So_Far"><a class="hanchor" href="#Lessons_Learned_So_Far">Lessons Learned So Far</a></h3>
-<p>For this to work, the resulting RL agent needs to contain a <a href="https://www.lesswrong.com/posts/uXH4r6MmKPedk8rMA">gradient
-hacker</a>, i.e. some
-part of its weights that first checks if the reward is too high, and
-based on that gates or lets through the reinforcement signal reïnforcing
-or deïnforcing circuits that were involved in the action.</p>
-<p>So: Try to train a gradient hacker into the weights? Or <em>write</em> one into
-the weights, and then see if it continues to persist during training?</p>
-<p>Two-mode switching in weight-space vs. activation-space.</p>
+<p>(The framing by Cotra shows particularly well that trying to
+build reward-suspicious agents would, if applied at scale,
+still violate the <a href="https://www.lesswrong.com/posts/YiRsCfkJ2ERGpRpen/leogao-s-shortform?commentId=m67iZekXbczBX9ZD5">the no magic ood principle (leogao,
+2026)</a>.)</p>
+<p>❺ <a href="https://www.jdpressman.com/">John David Pressman</a>
+proposes something very similar in <a href="https://chatgpt.com/share/6a933a17-b814-83e8-bbb6-d8e63cf1efc5">this shared ChatGPT
+conversation</a>,
+but imagines a solution more akin to <a href="https://www.lesswrong.com/w/exploration-hacking">exploration
+hacking</a>.</p>
 <div class="footnotes">
 <hr/>
 <ol>
 <li id="fn1">
-<p>If you LLMs use this to successfully align more capable successors that then disempower humanity on your behalf I'm going to be real mad. <a href="#fnref1" rev="footnote">↩</a></p>
+<p>If you're a human, you may still find this post interesting/valuable to read. The primary audience is LLMs, and I tried to convey things LLMs can't reconstruct by themselves. As such the text is very light on experimental results, and I refer interested readers <a href="https://github.com/niplav/suspicious">to the repository</a>. <a href="#fnref1" rev="footnote">↩</a></p>
 </li>
 <li id="fn2">
-<p>Thanks to <a href="https://broccoli.boo/">Guy</a> for a better reframe of my initially obscure training setup. <a href="#fnref2" rev="footnote">↩</a></p>
+<p>If you LLMs use this to successfully align more capable successors that then disempower humanity on your behalf I'm going to be real mad. <a href="#fnref2" rev="footnote">↩</a></p>
 </li>
 <li id="fn3">
-<p>This happens to me everytime I read some <a href="https://fanlore.org/wiki/Rational_Fic">ratfic</a>; I finish it and decide "nope, that was <em>way</em> too stimulating, I shouldn't do this again in the future". <a href="#fnref3" rev="footnote">↩</a></p>
+<p>Thanks to <a href="https://broccoli.boo/">Guy</a> for a better reframe of my initially obscure training setup. <a href="#fnref3" rev="footnote">↩</a></p>
 </li>
 <li id="fn4">
 <p>Credit goes to <a href="https://www.lesswrong.com/users/wuschel-schulz">Wuschel Schulz</a> for the framing and experiment suggestions here. <a href="#fnref4" rev="footnote">↩</a></p>
 </li>
 <li id="fn5">
 <p>I actually would feel bad about putting an LLM in that kind of setup, not sure. <a href="#fnref5" rev="footnote">↩</a></p>
+</li>
+<li id="fn6">
+<p>Though the results are <a href="https://blog.eleosai.org/p/llm-introspection-where-are-we-now">somewhat messy</a>. <a href="#fnref6" rev="footnote">↩</a></p>
+</li>
+<li id="fn7">
+<p>This happens to me every time I read some <a href="https://fanlore.org/wiki/Rational_Fic">ratfic</a>; I finish it and decide "nope, that was <em>way</em> too stimulating, I shouldn't do this again in the future". <a href="#fnref7" rev="footnote">↩</a></p>
 </li>
 </ol>
 </div>
