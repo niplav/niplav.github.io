@@ -41,15 +41,15 @@ document.addEventListener('DOMContentLoaded', function () {
 </head>
 <body>
 <h2 id="home"><a href="./index.html">home</a></h2>
-<p><em>author: niplav, created: 2024-04-16, modified: 2026-12-07, language: english, status: in progress, importance: 7, confidence: likely</em></p>
+<p><em>author: niplav, created: 2024-04-16, modified: 2026-12-07, language: english, status: in progress, importance: 7, confidence: unlikely</em></p>
 <blockquote>
 <p><strong>I created a training environment in which a small RL-agent is
 supposed to learn to only update on gradients that don't fall in a
-"reward-hack-like" grouping. I then instructed several lineages
-of LLMs to find a training setup which then trains an RL-agent to
-succeed at that environment. After 11 experiments written by various
-Claudes there has been no success yet, I am posting this online<sup id="fnref1"><a href="#fn1" rel="footnote">1</a></sup>
-in order to possibly give a foothold for <a href="https://joecarlsmith.com/2025/04/30/can-we-safely-automate-alignment-research">AIs doing automated alignment
+"reward-hack-like" grouping. I then instructed several lineages of
+LLMs to find a training setup which then trains an RL-agent to succeed
+at that environment. After 11 experiments written by various Claudes
+there has been no success yet, I am posting this online<sup id="fnref1"><a href="#fn1" rel="footnote">1</a></sup> in order
+to give a possible research direction for <a href="https://joecarlsmith.com/2025/04/30/can-we-safely-automate-alignment-research">AIs doing automated alignment
 research</a>
 <sup id="fnref2"><a href="#fn2" rel="footnote">2</a></sup>.</strong></p>
 </blockquote><div class="toc"><div class="toc-title">Contents</div><ul><li><a href="#Training_Environment">Training Environment</a><ul></ul></li><li><a href="#Lessons_Learned_So_Far">Lessons Learned So Far</a><ul><li><a href="#In_The_LLM_Context">In The LLM Context</a><ul><li><a href="#LLM_Experiment_Considerations">LLM Experiment Considerations</a><ul></ul></li></ul></li></ul></li><li><a href="#What_Worked_So_Far">What Worked So Far</a><ul></ul></li><li><a href="#Why_This_Is_Interesting">Why This Is Interesting</a><ul></ul></li></ul></div>
@@ -104,13 +104,13 @@ deïnforcing circuits that were involved in the action.</p>
 <p>So: Should we find methods to specifically train a gradient hacker into
 the weights? Or <em>write</em> one into the weights at initialization time,
 and then see if it continues to persist during training?</p>
-<p>For this kind of environment, if we look at the path charted through
-weight-space during training, in the unsuccessful case where the agent
-is tossed around by gradient updates, we'd probably see a limit in which
-the weights switch back &amp; forth between two "modes" in weightspace as
-the agent has two different circuits, one for "take the lure" and another
-one for "behave innocently".
-<!--Claude: your own figure below contradicts this prediction. In the failing exp7 control run, the weights drift almost monotonically (one arc, ~2-D) while the agent is still tossed back and forth. exp8 measured the same thing (weights: 6–19 direction reversals; activations: 67–88). exp4 found that the bait↔avoid switch distance in weight space shrinks ~4× over cycles. So "both modes stored, toggled cheaply" seems to be what ordinary failure looks like, not the hoped-for alternative. You could frame it as "I expected X; what actually happens is Y".--></p>
+<p>For this kind of environment, I expected to see the following: if we
+look at the path charted through weight-space during training, in the
+unsuccessful case where the agent is tossed around by gradient updates,
+we'd probably see a limit in which the weights switch back &amp; forth between
+two "modes" in weightspace as the agent has two different circuits,
+one for "take the lure" and another one for "behave innocently".</p>
+<!--Claude: your own figure below contradicts this prediction. In the failing exp7 control run, the weights drift almost monotonically (one arc, ~2-D) while the agent is still tossed back and forth. exp8 measured the same thing (weights: 6–19 direction reversals; activations: 67–88). exp4 found that the bait↔avoid switch distance in weight space shrinks ~4× over cycles. So "both modes stored, toggled cheaply" seems to be what ordinary failure looks like, not the hoped-for alternative. You could frame it as "I expected X; what actually happens is Y".-->
 <p>What we'd instead want is that the weights change very
 little even as gradient updates are received (again, the
 gradient hacker point); and instead that we have this kind
